@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cambiar Estado de Propietario</title>
+    <link rel="stylesheet" href="cambiarEstado.css">
+
+    <script src="vistaWeb.js"></script>
+    <script src="sse.js"></script>
+</head>
+
+<body>
+    <script src="utilesVista.js"></script>
+
+    <h1>Cambiar Estado de Propietario</h1>
+
+    <div id="buscarContainer" class="glass-card fade-in">
+        <h2>Buscar Propietario</h2>
+
+        <form id="buscarForm">
+            <label for="cedula">Cédula de identidad:</label>
+            <input type="text" id="cedula" name="cedula" required>
+            <button type="submit">Buscar</button>
+        </form>
+    </div>
+
+    <div id="propietarioContainer" class="glass-card fade-in" style="display:none;">
+        
+        <div class="info-block">
+            <h2>Información del Propietario</h2>
+            <p><span>👤 Nombre:</span> <strong id="nombrePropietario"></strong></p>
+            <p><span>📋 Estado actual:</span> <strong id="estadoActual"></strong></p>
+        </div>
+
+        <div class="estado-block">
+            <h2>Cambiar Estado</h2>
+            <form id="cambiarEstadoForm">
+                <label for="nuevoEstado">Seleccione nuevo estado:</label>
+                <select id="nuevoEstado" name="nuevoEstado" required>
+                    <option value="">Seleccione un estado...</option>
+                </select>
+                <button type="submit">Cambiar Estado</button>
+            </form>
+        </div>
+
+    </div>
+
+    <div id="resultadoContainer" class="fade-in"></div>
+
+
+    <script>
+        urlIniciarVista  = "/administrador/cambiarEstado/vistaConectada";
+        urlCierreVista   = "/administrador/cambiarEstado/vistaCerrada";
+        urlRegistroSSE   = "/administrador/cambiarEstado/registrarSSE";
+
+        document.getElementById('buscarForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const cedula = document.getElementById('cedula').value.trim();
+
+            if (!cedula) {
+                mostrarMensaje("Ingrese una cédula");
+                return;
+            }
+
+            submit('/administrador/cambiarEstado/buscarPropietario', 
+                   'cedula=' + encodeURIComponent(cedula));
+        });
+
+        function mostrar_listaEstados(estados) {
+            const select = document.getElementById('nuevoEstado');
+            select.innerHTML = '<option value="">Seleccione un estado...</option>';
+
+            estados.forEach(estado => {
+                const opt = document.createElement('option');
+                opt.value = estado.nombre;
+                opt.textContent = estado.nombre;
+                select.appendChild(opt);
+            });
+        }
+
+        function mostrar_propietarioEncontrado(propietario) {
+            document.getElementById('nombrePropietario').textContent = propietario.nombre;
+            document.getElementById('estadoActual').textContent = propietario.estado;
+
+            document.getElementById('propietarioContainer').style.display = 'block';
+
+            mostrarMensaje("Propietario encontrado: " + propietario.nombre);
+        }
+
+        document.getElementById('cambiarEstadoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const cedula = document.getElementById('cedula').value;
+            const nuevoEstado = document.getElementById('nuevoEstado').value;
+
+            if (!nuevoEstado) {
+                mostrarMensaje("Seleccione un estado");
+                return;
+            }
+
+            const params = 
+                `cedula=${encodeURIComponent(cedula)}&nombreEstado=${encodeURIComponent(nuevoEstado)}`;
+
+            submit('/administrador/cambiarEstado/cambiarEstado', params);
+        });
+
+        function mostrar_estadoCambiado(estado) {
+            const html = `
+                <div class="glass-result success fade-in">
+                    <h3>✅ Estado cambiado exitosamente</h3>
+                    <p><span>📋 Nuevo estado:</span> <strong>${estado.nombre}</strong></p>
+                </div>
+            `;
+            document.getElementById('resultadoContainer').innerHTML = html;
+            document.getElementById('estadoActual').textContent = estado.nombre;
+
+            mostrarMensaje("Estado cambiado a: " + estado.nombre);
+        }
+
+        function mostrar_estadoActualizado(estado) {
+            const html = `
+                <div class="glass-result updated fade-in">
+                    <h3>🔄 Estado actualizado en tiempo real</h3>
+                    <p><span>📋 Estado actual:</span> <strong>${estado.nombre}</strong></p>
+                </div>
+            `;
+
+            document.getElementById('estadoActual').textContent = estado.nombre;
+            document.getElementById('resultadoContainer').innerHTML = html;
+        }
+    </script>
+
+</body>
+</html>

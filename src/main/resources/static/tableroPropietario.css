@@ -1,0 +1,130 @@
+.section {
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(6px);
+  padding: 18px 22px;
+  border-radius: 14px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  animation: fadeIn 0.45s ease;
+}
+
+.section:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+
+.header {
+  background: linear-gradient(90deg, #ffffffdd, #eef5ff);
+  backdrop-filter: blur(4px);
+  padding: 16px 22px;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.header:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.header > button {
+  align-self: flex-end;
+  background: #e74c3c !important;
+}
+
+.datos-propietario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.datos-propietario label {
+  padding: 10px 14px;
+  background: #f4f8ff;
+  border-radius: 10px;
+  font-weight: 600;
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.05);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(3px);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+th {
+  background: #f1f6ff;
+  color: #1b3355;
+  text-transform: uppercase;
+  font-size: 13px;
+  padding: 12px;
+}
+
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+tbody tr:hover {
+  background: #fdfaff;
+  transition: background 0.2s ease;
+}
+
+button,
+.header > button {
+  background: #1976d2;
+  color: #fff;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body {
+  background: linear-gradient(135deg, #e7eef7, #f4f7fd);
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+

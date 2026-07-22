@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Administrador</title>
+    <link rel="stylesheet" href="menu.css">
+    <script src="vistaWeb.js"></script>
+    <script src="sse.js"></script>
+</head>
+<body>
+    <script src="utilesVista.js"></script>
+    <div class="sidebar">
+        <div id="nombreCompleto" aria-live="polite" class="nombre"></div>
+        <button onclick="cargarContenido('emularTransito.html')">Emular Tránsito</button>
+        <button onclick="cargarContenido('cambiarEstado.html')">Cambiar Estado</button>
+        <button onclick="cargarContenido('asignarBonificaciones.html')">Asignar Bonificaciones</button>
+        <button onclick="logout()">Salir</button>
+    </div>
+    <div class="content">
+        <iframe id="contenidoFrame" src="emularTransito.html" title="Contenido" style="width:100%;height:100vh;border:0"></iframe>
+    </div>
+    <script>
+
+        var urlIniciarVista = '/menu/vistaConectada';
+        var urlCierreVista = '/acceso/logoutAdmin';
+        var urlRegistroSSE = '/menu/registrarSSE';
+
+        const spnNombreCompleto = document.getElementById('nombreCompleto');
+
+        var sseFailCount = 0;
+
+        function cargarContenido(pagina) {
+            document.getElementById('contenidoFrame').src = pagina;
+        }
+
+        function mostrar_nombreCompleto(nombreCompleto) {
+            spnNombreCompleto.innerHTML = nombreCompleto ? nombreCompleto.toUpperCase() : '';
+        }
+
+        function logout() {
+            submit(urlCierreVista);
+            globalThis.location.href = "login-admin.html";
+        }
+
+        function procesarErrorSubmit(status, text) {
+            if (status === 400) { 
+                globalThis.location.href = 'login-admin.html';
+            } else {
+                mostrarMensaje('Error: ' + text);
+            }
+        }
+
+        function procesarMensajeSSE(mensaje) {
+
+            sseFailCount = 0;
+            var iframe = document.getElementById('contenidoFrame');
+            if (iframe && iframe.contentWindow && typeof iframe.contentWindow.procesarResultadosSubmit === 'function') {
+                try {
+                    iframe.contentWindow.procesarResultadosSubmit(mensaje);
+                } catch (e) {
+                    console.error('Error delegando mensaje SSE al iframe', e);
+                }
+            }
+        }
+
+        function conexionSSECerrada(event) {
+
+            sseFailCount = (sseFailCount || 0) + 1;
+            if (sseFailCount <= 3) {
+                var delay = 1000 * sseFailCount;
+                console.warn('SSE connection failed, retrying in ' + delay + 'ms (attempt ' + sseFailCount + ')');
+                setTimeout(function () {
+                    try {
+                        registrarSSE();
+                    } catch (e) {
+                        console.warn('RegistrarSSE fallo:', e);
+                    }
+                }, delay);
+            } else {
+
+                cerrar();
+            }
+        }
+
+        async function cerrar() {
+            let respuesta = await mostrarConfirmacion('Se ha cerrado la aplicacion en esta ventana', 'Intentar volver a abrirla', 'Cerrar');
+            if (respuesta) {
+                location.reload();
+            } else {
+                document.body.innerHTML = '';
+            }
+        }
+
+    </script>
+</body>
+</html>

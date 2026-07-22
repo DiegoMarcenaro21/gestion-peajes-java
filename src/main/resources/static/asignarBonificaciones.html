@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Asignar Bonificaciones</title>
+    <link rel="stylesheet" href="asignarBonificaciones.css">
+    <script src="vistaWeb.js"></script>
+    <script src="sse.js"></script>
+</head>
+
+<body>
+    <script src="utilesVista.js"></script>
+
+    <div class="page-container">
+        <h1>Asignar Bonificaciones</h1>
+
+        <div class="card panel">
+            <div class="col lista">
+                <h3>Bonificaciones definidas</h3>
+                <div id="div-bonificaciones" class="select-container">Seleccione una bonificación...</div>
+
+                <h3>Puestos definidos</h3>
+                <div id="div-puestos" class="select-container">Seleccione un puesto...</div>
+            </div>
+
+            <div class="col main">
+                <section class="buscar card-inner">
+                    <form id="form-buscar">
+                        <label for="cedula">Cédula del propietario</label>
+                        <input type="text" id="cedula" name="cedula" placeholder="Ingrese cédula">
+                        <div class="acciones">
+                            <button type="button" id="btnBuscar">Buscar propietario</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="info-propietario card-inner">
+                    <h3>Información del propietario</h3>
+                    <p><strong>Nombre:</strong> <span id="propietario-nombre">-</span></p>
+                    <p><strong>Estado:</strong> <span id="propietario-estado">-</span></p>
+
+                    <h4>Bonificaciones asignadas</h4>
+                    <div id="div-asignaciones" class="tabla-container">
+                        <p>No se ha buscado un propietario.</p>
+                    </div>
+                </section>
+
+                <section class="asignar card-inner">
+                    <form id="form-asignar">
+                        <input type="hidden" id="cedula-assign" name="cedula">
+
+                        <div class="acciones">
+                            <button type="button" id="btnAsignar">Asignar</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        urlIniciarVista = '/administrador/asignarBonificacion/vistaConectada';
+        urlCierreVista = '/administrador/asignarBonificacion/vistaCerrada';
+        urlRegistroSSE = "/administrador/asignarBonificacion/registrarSSE";
+
+        let currentCedula = '';
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            document.getElementById('btnBuscar').addEventListener('click', function () {
+                const ced = document.getElementById('cedula').value.trim();
+                submit('/administrador/asignarBonificacion/buscarPropietario', 'cedula=' + encodeURIComponent(ced));
+            });
+
+            document.getElementById('btnAsignar').addEventListener('click', function () {
+
+                const bon = document.getElementById('select-bonificaciones')?.value || '';
+                const puesto = document.getElementById('select-puestos')?.value || '';
+
+                if (!currentCedula) {
+                    mostrarMensaje('Primero busque un propietario');
+                    return;
+                }
+
+                const body = 'cedula=' + encodeURIComponent(currentCedula)
+                    + '&nombreBonificacion=' + encodeURIComponent(bon)
+                    + '&nombrePuesto=' + encodeURIComponent(puesto);
+
+                submit('/administrador/asignarBonificacion/asignar', body);
+            });
+
+        });
+
+        function mostrar_bonificaciones(param) {
+            const html = crearListaDesdeJson({
+                data: param,
+                campoMostrar: 'nombre',
+                campoValor: 'nombre',
+                multiple: false,
+                id: 'select-bonificaciones',
+                mostrarOpcionInicial: true
+            });
+
+            document.getElementById('div-bonificaciones').innerHTML = html;
+        }
+
+        function mostrar_puestos(param) {
+            const html = crearListaDesdeJson({
+                data: param,
+                campoMostrar: 'nombre',
+                campoValor: 'nombre',
+                multiple: false,
+                id: 'select-puestos',
+                mostrarOpcionInicial: true
+            });
+
+            document.getElementById('div-puestos').innerHTML = html;
+        }
+
+
+        function mostrar_propietarioEncontrado(param) {
+            currentCedula = document.getElementById('cedula').value.trim();
+            document.getElementById('cedula-assign').value = currentCedula;
+
+            document.getElementById('propietario-nombre').textContent = param.nombreCompleto || '-';
+            document.getElementById('propietario-estado').textContent = param.nombreEstado || '-';
+
+            renderAsignaciones(param.asignaciones || []);
+        }
+
+
+        function mostrar_bonificacionAsignada(param) {
+            mostrarMensaje('✨ Bonificación asignada correctamente');
+        }
+
+        function mostrar_nuevaAsignacion(param) {
+            appendAsignacion(param);
+        }
+
+        function appendAsignacion(a) {
+            const tbody = document.querySelector('#tabla-asignaciones tbody');
+            if (!tbody) {
+                renderAsignaciones([a]);
+                return;
+            }
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${a.fechaAsignacion || ''}</td>
+                <td>${a.nombreBonificacion || ''}</td>
+                <td>${a.nombrePropietario || ''}</td>
+                <td>${a.nombrePuesto || ''}</td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function renderAsignaciones(asignaciones) {
+            const container = document.getElementById('div-asignaciones');
+
+            if (!asignaciones.length) {
+                container.innerHTML = '<p>No tiene bonificaciones asignadas.</p>';
+                return;
+            }
+
+            let html = `
+                <table id="tabla-asignaciones">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Bonificación</th>
+                            <th>Propietario</th>
+                            <th>Puesto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            for (const a of asignaciones) {
+                html += `
+                    <tr>
+                        <td>${a.fechaAsignacion || ''}</td>
+                        <td>${a.nombreBonificacion || ''}</td>
+                        <td>${a.nombrePropietario || ''}</td>
+                        <td>${a.nombrePuesto || ''}</td>
+                    </tr>
+                `;
+            }
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+
+        function procesarErrorSubmit(status, text) {
+            mostrarMensaje('Error: ' + text);
+        }
+    </script>
+</body>
+
+</html>

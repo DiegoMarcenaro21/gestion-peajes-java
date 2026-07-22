@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <link rel="stylesheet" href="emularTransito.css">
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emular Tránsito</title>
+
+    <script src="vistaWeb.js"></script>
+    <script src="sse.js"></script>
+
+</head>
+
+<body>
+    <script src="utilesVista.js"></script>
+    <div id="mensajes"></div>
+
+    <h1>Emular Tránsito</h1>
+
+    <div id="puestosContainer" style="display:none;">
+        <label for="selectPuesto">Seleccione un puesto:</label>
+        <select id="selectPuesto"></select>
+    </div>
+
+    <div id="tarifasContainer" style="display:none;">
+        <h2>Tarifas del puesto</h2>
+        <div id="tablaTarifas"></div>
+    </div>
+
+    <div id="formTransito" style="display:none;">
+        <h2>Datos del tránsito</h2>
+        <form id="transitoForm">
+            <label for="matricula">Matrícula:</label>
+            <input type="text" id="matricula" name="matricula" required>
+
+            <label for="fechaHora">Fecha y hora:</label>
+            <input type="datetime-local" id="fechaHora" name="fechaHora" required>
+
+            <button type="submit">Emular tránsito</button>
+        </form>
+    </div>
+
+    <div id="resultadoTransito"></div>
+
+    <script>
+
+        urlIniciarVista = "/propietario/emularTransito/vistaConectada";
+        urlCierreVista = "/propietario/emularTransito/vistaCerrada";
+        urlRegistroSSE = "/propietario/emularTransito/registrarSSE";
+
+        document.getElementById("selectPuesto").addEventListener("change", () => {
+            const nombre = selectPuesto.value;
+            if (!nombre) return;
+
+            submit(
+                "/propietario/emularTransito/tarifasPuesto",
+                "nombrePuesto=" + encodeURIComponent(nombre)
+            );
+        });
+
+        document.getElementById("transitoForm").addEventListener("submit", e => {
+            e.preventDefault();
+
+            const p = new URLSearchParams();
+            p.append("matricula", matricula.value);
+            p.append("nombrePuesto", selectPuesto.value);
+            p.append("fechaHora", fechaHora.value);
+
+            submit("/propietario/emularTransito/emularTransito", p.toString());
+        });
+
+        function mostrar_puestos(puestos) {
+            puestosContainer.style.display = "block";
+
+            selectPuesto.innerHTML = "<option value=''>Seleccione un puesto...</option>";
+
+            puestos.forEach(p => {
+                let opt = document.createElement("option");
+                opt.value = p.nombre;
+                opt.textContent = p.nombre;
+                selectPuesto.appendChild(opt);
+            });
+        }
+
+        function mostrar_tarifasPuesto(tarifas) {
+            tarifasContainer.style.display = "block";
+            formTransito.style.display = "block";
+
+            tablaTarifas.innerHTML = crearTablaDesdeJson(tarifas);
+        }
+
+        function mostrar_transitoRegistrado(parametro) {
+            resultadoTransito.innerHTML = `
+        <div class="card-transito">
+            <h3>✅ Tránsito registrado</h3>
+            <div class="datos-transito">
+                <p><span>🚗 Propietario:</span> ${parametro.nombreCompleto}</p>
+                <p><span>📋 Estado:</span> ${parametro.estadoPropietario}</p>
+                <p><span>🏷️ Categoría:</span> ${parametro.categoriaVehiculo}</p>
+                <p><span>🎁 Bonificación:</span> ${parametro.bonificacionAplicada}</p>
+                <p><span>💰 Monto pagado:</span> $${parametro.montoPagado}</p>
+                <p><span>💳 Saldo actual:</span> $${parametro.saldo}</p>
+            </div>
+        </div>
+    `;
+
+            mostrarMensaje("✨ Tránsito registrado correctamente.");
+        }
+
+
+        function mostrar_errorSubmit(status, text) {
+            resultadoTransito.innerHTML = `
+        <div class="error">❌ ${text}</div>
+    `;
+            mostrarMensaje("❌ " + text);
+        }
+
+        function procesarErrorSubmit(status, text) {
+            resultadoTransito.innerHTML = `
+        <div class="error">❌ ${text}</div>
+    `;
+        }
+
+
+
+
+    </script>
+
+</body>
+
+</html>
